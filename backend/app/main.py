@@ -1,11 +1,5 @@
 from fastapi import FastAPI
-from .api.server import router as server_router
+from .api import server
 
-app = FastAPI(title='Data Center Management API')
-
-app.include_router(server_router)
-
-# Dummy health check endpoint
-@app.get('/health')
-def health_check():
-    return {'status': 'healthy'}
+app = FastAPI()
+app.include_router(server.router, prefix="/api")

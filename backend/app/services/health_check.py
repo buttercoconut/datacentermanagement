@@ -27,8 +27,7 @@ def check_server_health(server: Server) -> Dict[str, bool]:
         alerts['cpu'] = True
     if server.memory_usage > ALERT_THRESHOLD['memory']:
         alerts['memory'] = True
-    if server.disk_usage > ALERT_THRESHOLD['disk']:
-        alerts['disk'] = True
+    # Disk usage check removed
     if any(alerts.values()):
         send_alert(server, alerts)
     return alerts

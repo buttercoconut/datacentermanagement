@@ -1,47 +1,59 @@
 <template>
-  <div class="server-dashboard">
-    <h2>Server Dashboard</h2>
-    <div v-if="loading" class="loading">Loading server data...</div>
-    <div v-else>
-      <table class="server-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>IP Address</th>
-            <th>CPU Usage (%)</th>
-            <th>Memory Usage (%)</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="server in servers" :key="server.id">
-            <td>{{ server.id }}</td>
-            <td>{{ server.ip_address }}</td>
-            <td>{{ server.cpu_usage.toFixed(1) }}</td>
-            <td>{{ server.memory_usage.toFixed(1) }}</td>
-            <td :class="{'critical': server.status === 'critical'}">
-              {{ server.status }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <v-container fluid>
+    <v-row>
+      <v-col cols="12">
+        <h1>Server Dashboard</h1>
+        <v-data-table
+          :headers="headers"
+          :items="servers"
+          :loading="loading"
+          class="elevation-1"
+        >
+          <template #item.cpu_usage="{ item }">
+            <v-progress-linear
+              :value="item.cpu_usage"
+              height="10"
+              color="primary"
+            />
+            <span>{{ item.cpu_usage }}%</span>
+          </template>
+          <template #item.memory_usage="{ item }">
+            <v-progress-linear
+              :value="item.memory_usage"
+              height="10"
+              color="secondary"
+            />
+            <span>{{ item.memory_usage }}%</span>
+          </template>
+        </v-data-table>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useStore } from 'vuex';
 import axios from 'axios';
 
+const store = useStore();
 const servers = ref([]);
-const loading = ref(true);
+const loading = ref(false);
+const headers = [
+  { text: 'ID', value: 'id' },
+  { text: 'IP Address', value: 'ip_address' },
+  { text: 'CPU Usage', value: 'cpu_usage' },
+  { text: 'Memory Usage', value: 'memory_usage' },
+  { text: 'Status', value: 'status' },
+];
 
 const fetchServers = async () => {
+  loading.value = true;
   try {
-    const response = await axios.get('/api/servers');
-    servers.value = response.data;
-  } catch (err) {
-    console.error('Failed to fetch servers', err);
+    const res = await axios.get('http://localhost:8000/api/servers');
+    servers.value = res.data;
+  } catch (e) {
+    console.error(e);
   } finally {
     loading.value = false;
   }
@@ -53,27 +65,5 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.server-dashboard {
-  padding: 1rem;
-}
-.server-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.server-table th,
-.server-table td {
-  border: 1px solid #ddd;
-  padding: 0.5rem;
-  text-align: left;
-}
-.server-table th {
-  background-color: #f5f5f5;
-}
-.critical {
-  color: red;
-  font-weight: bold;
-}
-.loading {
-  font-style: italic;
-}
+/* component specific styles */
 </style>
