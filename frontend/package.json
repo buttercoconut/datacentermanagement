@@ -1,0 +1,13 @@
+{
+  "name": "data-center-management",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vue": "^3.2.0",
+    "axios": "^0.21.1"
+  }
+}
